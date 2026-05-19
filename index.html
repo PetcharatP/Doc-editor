@@ -559,6 +559,158 @@ header{
   margin-bottom:10px;gap:6px;align-items:center;
 }
 @media(max-width:600px){.pinch-hint{display:flex}}
+/* ══════════════════════════════════
+   IPHONE / MOBILE OPTIMIZATION
+══════════════════════════════════ */
+@media(max-width:768px){
+
+  body{
+    overflow-x:hidden;
+  }
+
+  .wrap{
+    padding:0 10px 100px;
+  }
+
+  header{
+    padding:14px 0 12px;
+    margin-bottom:16px;
+  }
+
+  .brand-name{
+    font-size:14px;
+  }
+
+  .brand-sub{
+    font-size:9px;
+  }
+
+  .steps{
+    padding:4px;
+    border-radius:12px;
+    gap:2px;
+  }
+
+  .step{
+    min-width:auto;
+    padding:7px 8px;
+    font-size:10px;
+  }
+
+  .panel-body{
+    padding:12px;
+  }
+
+  .fields-grid{
+    grid-template-columns:1fr;
+  }
+
+  .f-card{
+    padding:12px;
+    border-radius:12px;
+  }
+
+  .f-input,
+  .sf-input,
+  .sf-select{
+    font-size:16px;
+  }
+
+  .btn{
+    min-height:44px;
+    font-size:14px;
+  }
+
+  .doc-scroll-wrap{
+    padding:8px;
+    overflow:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+
+  .doc-page{
+    min-width:100%;
+    width:100%;
+    max-width:100%;
+    padding:22px 16px;
+    font-size:13px;
+    line-height:1.7;
+    overflow-wrap:break-word;
+  }
+
+  .doc-preview-head{
+    padding:10px 12px;
+  }
+
+  .doc-preview-title{
+    font-size:11px;
+  }
+
+  .doc-preview-hint{
+    font-size:10px;
+    padding:3px 8px;
+  }
+
+  .doc-img-preview-inline{
+    max-width:100%;
+    height:auto !important;
+  }
+
+  .doc-img-preview-inline img{
+    width:100%;
+    height:auto;
+    object-fit:contain;
+  }
+
+  .sheet{
+    border-radius:20px 20px 0 0;
+  }
+
+  .sheet-body{
+    padding:14px;
+  }
+
+  .sf-row{
+    grid-template-columns:1fr;
+  }
+
+  #actionsWrap{
+    position:sticky;
+    bottom:0;
+    background:rgba(7,9,14,0.96);
+    padding:10px;
+    border-top:1px solid var(--border);
+    backdrop-filter:blur(10px);
+    z-index:50;
+  }
+
+  #actionsWrap .btn{
+    flex:1;
+  }
+
+  .toast{
+    width:calc(100vw - 24px);
+    max-width:none;
+    white-space:normal;
+    text-align:center;
+  }
+
+  input,
+  textarea,
+  select,
+  button{
+    touch-action:manipulation;
+  }
+
+}
+
+/* iPhone Safe Area */
+@supports (padding:max(0px)){
+  .wrap{
+    padding-left:max(10px, env(safe-area-inset-left));
+    padding-right:max(10px, env(safe-area-inset-right));
+    padding-bottom:max(80px, env(safe-area-inset-bottom));
+  }
+}
 </style>
 </head>
 <body>
