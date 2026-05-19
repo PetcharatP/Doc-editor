@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>DocEdit Pro</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root {
+  --bg: #07090e;
+  --s1: #0c0f18;
+  --s2: #121620;
+  --s3: #181d2a;
+  --border: #1a2133;
+  --border2: #222c42;
+  --blue: #3b82f6;
+  --indigo: #6366f1;
+  --green: #10b981;
+  --amber: #f59e0b;
+  --red: #ef4444;
+  --cyan: #06b6d4;
+  --text: #dde4f0;
+  --t2: #8896b0;
+  --t3: #3e4d6a;
+  --t4: #1e2840;
+  --doc-bg: #ffffff;
+  --doc-text: #111827;
+  --sel-color: rgba(59,130,246,0.25);
+  --sel-border: #3b82f6;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+body{
+  font-family:'IBM Plex Sans Thai',sans-serif;
+  background:var(--bg);color:var(--text);
+  min-height:100vh;overflow-x:hidden;
+}
+
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(59,130,246,0.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(59,130,246,0.025) 1px,transparent 1px);
+  background-size:36px 36px;pointer-events:none;z-index:0;
+}
+
+.wrap{max-width:960px;margin:0 auto;padding:0 16px 80px;position:relative;z-index:1}
+
+/* ─── GUIDE MODAL ─── */
+.guide-overlay{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,0.75);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  z-index:9000;
+  display:flex;align-items:center;justify-content:center;
+  padding:16px;
+  animation:fadeIn .3s ease;
+}
+.guide-overlay.hide{
+  animation:fadeOut .25s ease forwards;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeOut{from{opacity:1}to{opacity:0}}
+
+.guide-modal{
+  background:var(--s1);
+  border:1px solid var(--border2);
+  border-radius:18px;
+  width:100%;max-width:560px;
+  box-shadow:0 24px 80px rgba(0,0,0,0.7),0 0 0 1px rgba(59,130,246,0.08);
+  overflow:hidden;
+  animation:slideUp .35s cubic-bezier(.34,1.3,.64,1);
+  position:relative;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:translateY(0)}}
+
+.guide-header{
+  background:linear-gradient(135deg,#0f172a,#1e2a47);
+  padding:24px 24px 20px;
+  border-bottom:1px solid var(--border);
+  position:relative;
+}
+.guide-header-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.guide-logo{
+  width:44px;height:44px;
+  background:linear-gradient(135deg,#1d4ed8,#6d28d9);
+  border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font-size:22px;box-shadow:0 0 24px rgba(99,102,241,0.4);flex-shrink:0;
+}
+.guide-title-wrap{flex:1}
+.guide-title{font-size:19px;font-weight:700;margin-bottom:3px;letter-spacing:-0.3px}
+.guide-title em{color:var(--blue);font-style:normal}
+.guide-subtitle{font-size:12px;color:var(--t2);line-height:1.4}
+.guide-close-btn{
+  width:32px;height:32px;border-radius:8px;
+  background:var(--s3);border:1px solid var(--border2);
+  color:var(--t2);font-size:14px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:.15s;flex-shrink:0;
+}
+.guide-close-btn:hover{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.3);color:var(--red)}
+
+.guide-body{padding:20px 24px 0}
+
+.guide-steps{display:flex;flex-direction:column;gap:0}
+.guide-step{
+  display:flex;gap:14px;padding:14px 0;
+  border-bottom:1px solid var(--border);
+  position:relative;
+}
+.guide-step:last-child{border-bottom:none}
+.guide-step-left{display:flex;flex-direction:column;align-items:center;gap:0;flex-shrink:0;width:32px}
+.guide-step-num{
+  width:32px;height:32px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;font-family:'JetBrains Mono',monospace;
+  flex-shrink:0;z-index:1;
+}
+.guide-step-num.c-blue{background:rgba(59,130,246,.15);color:var(--blue);border:1.5px solid rgba(59,130,246,.3)}
+.guide-step-num.c-cyan{background:rgba(6,182,212,.12);color:var(--cyan);border:1.5px solid rgba(6,182,212,.3)}
+.guide-step-num.c-green{background:rgba(16,185,129,.12);color:var(--green);border:1.5px solid rgba(16,185,129,.3)}
+.guide-step-num.c-amber{background:rgba(245,158,11,.1);color:var(--amber);border:1.5px solid rgba(245,158,11,.25)}
+.guide-step-line{flex:1;width:1.5px;background:var(--border);margin:3px 0}
+.guide-step-content{flex:1;padding-top:5px;padding-bottom:6px}
+.guide-step-title{font-size:13px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.guide-step-desc{font-size:12px;color:var(--t2);line-height:1.6}
+.guide-step-tag{font-size:10px;padding:2px 7px;border-radius:4px;background:var(--s3);border:1px solid var(--border2);color:var(--t3);font-family:'JetBrains Mono',monospace;font-weight:500}
+
+.guide-info-box{
+  margin:14px 0 0;
+  padding:12px 15px;
+  background:rgba(59,130,246,.06);
+  border:1px solid rgba(59,130,246,.18);
+  border-radius:10px;
+  font-size:12px;color:var(--t2);line-height:1.7;
+}
+.guide-info-box strong{color:var(--text);font-weight:600}
+
+.guide-footer{
+  padding:16px 24px 20px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;flex-wrap:wrap;
+  border-top:1px solid var(--border);
+  margin-top:14px;
+}
+.guide-dont-show{display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none}
+.guide-dont-show input[type=checkbox]{
+  width:15px;height:15px;accent-color:var(--blue);cursor:pointer;
+}
+.guide-dont-show span{font-size:11px;color:var(--t3)}
+.guide-start-btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:10px 22px;
+  background:linear-gradient(135deg,var(--blue),var(--indigo));
+  color:#fff;border:none;border-radius:9px;
+  font-size:13px;font-weight:600;
+  font-family:'IBM Plex Sans Thai',sans-serif;
+  cursor:pointer;transition:.2s;
+  box-shadow:0 4px 16px rgba(59,130,246,.28);
+}
+.guide-start-btn:hover{transform:translateY(-1px);box-shadow:0 6px 22px rgba(59,130,246,.4)}
+
+/* ─── HEADER ─── */
+header{
+  padding:20px 0 16px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:24px;gap:10px;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{
+  width:36px;height:36px;
+  background:linear-gradient(135deg,#1d4ed8,#6d28d9);
+  border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-size:17px;box-shadow:0 0 20px rgba(99,102,241,0.3);flex-shrink:0;
+}
+.brand-name{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:600;letter-spacing:-0.5px}
+.brand-name em{color:var(--blue);font-style:normal}
+.brand-sub{font-size:10px;color:var(--t3);margin-top:1px}
+.ver-badge{
+  font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t2);
+  border:1px solid var(--border2);padding:3px 8px;border-radius:4px;
+  background:var(--s2);white-space:nowrap;flex-shrink:0;cursor:pointer;
+  transition:.15s;
+}
+.ver-badge:hover{border-color:var(--blue);color:var(--blue)}
+
+/* ─── STEPS ─── */
+.steps{
+  display:flex;align-items:center;
+  margin-bottom:20px;
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:10px;padding:5px;overflow-x:auto;
+  gap:0;scrollbar-width:none;
+}
+.steps::-webkit-scrollbar{display:none}
+.step{
+  display:flex;align-items:center;gap:6px;
+  padding:8px 12px;border-radius:7px;
+  font-size:11px;font-weight:500;color:var(--t3);
+  white-space:nowrap;transition:.2s;flex:1;justify-content:center;min-width:60px;
+}
+.step.active{color:var(--blue);background:rgba(59,130,246,.1)}
+.step.done{color:var(--green)}
+.step-n{
+  width:20px;height:20px;border-radius:50%;
+  background:var(--s3);display:flex;align-items:center;justify-content:center;
+  font-size:9px;font-family:'JetBrains Mono',monospace;flex-shrink:0;
+  border:1px solid var(--border2);
+}
+.step.active .step-n{background:var(--blue);color:#fff;border-color:var(--blue)}
+.step.done .step-n{background:var(--green);color:#fff;border-color:var(--green)}
+.step-div{width:1px;height:20px;background:var(--border2);flex-shrink:0}
+.step span.lbl{display:none}
+@media(min-width:480px){.step span.lbl{display:inline}}
+
+/* ─── PANELS ─── */
+.panel{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:12px;overflow:hidden;margin-bottom:14px;
+}
+.panel-head{
+  padding:12px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  gap:8px;flex-wrap:wrap;
+}
+.panel-title{font-size:12px;font-weight:600;color:var(--t2);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.panel-body{padding:16px}
+
+/* ─── UPLOAD ─── */
+.drop-zone{
+  border:2px dashed var(--border2);border-radius:12px;
+  padding:52px 24px;text-align:center;cursor:pointer;
+  transition:.25s;background:var(--s2);position:relative;overflow:hidden;
+}
+.drop-zone::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% -10%,rgba(59,130,246,.06),transparent 60%);
+  pointer-events:none;
+}
+.drop-zone:hover,.drop-zone.over{
+  border-color:var(--blue);
+  box-shadow:0 0 40px rgba(59,130,246,0.05) inset;
+}
+.drop-icon{font-size:44px;display:block;margin-bottom:12px}
+.drop-title{font-size:18px;font-weight:700;margin-bottom:6px}
+.drop-sub{font-size:12px;color:var(--t2);margin-bottom:20px;line-height:1.6}
+.pick-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:10px 24px;
+  background:linear-gradient(135deg,var(--blue),var(--indigo));
+  color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;
+  font-family:'IBM Plex Sans Thai',sans-serif;cursor:pointer;transition:.2s;
+  box-shadow:0 4px 16px rgba(59,130,246,.28);
+}
+.pick-btn:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(59,130,246,.4)}
+.ext-tags{display:flex;justify-content:center;gap:6px;margin-top:14px;flex-wrap:wrap}
+.ext-tag{
+  padding:3px 10px;border-radius:4px;
+  background:var(--s3);border:1px solid var(--border2);
+  font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--t3);
+}
+
+/* ─── FILE BAR ─── */
+.file-bar{display:none;align-items:center;gap:12px;padding:12px 16px;background:var(--s1);border:1px solid var(--border);border-radius:11px;margin-bottom:14px}
+.file-bar.on{display:flex}
+.file-ico{width:38px;height:38px;background:rgba(59,130,246,.1);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;border:1px solid rgba(59,130,246,.2)}
+.file-meta{flex:1;min-width:0}
+.file-nm{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-sz{font-size:10px;color:var(--t3);margin-top:1px;font-family:'JetBrains Mono',monospace}
+.ok-badge{padding:4px 10px;border-radius:16px;font-size:10px;font-weight:600;background:rgba(16,185,129,.08);color:var(--green);border:1px solid rgba(16,185,129,.2);flex-shrink:0}
+
+/* ─── LOADING ─── */
+.loading{display:none;flex-direction:column;align-items:center;gap:14px;padding:44px;background:var(--s1);border:1px solid var(--border);border-radius:12px;margin-bottom:14px}
+.loading.on{display:flex}
+.spin{width:34px;height:34px;border:3px solid var(--border2);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.load-msg{font-size:14px;font-weight:500}
+.load-sub{font-size:11px;color:var(--t2);font-family:'JetBrains Mono',monospace}
+.prog-wrap{width:240px;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--indigo));border-radius:2px;transition:width .4s ease;width:0}
+
+/* ─── ERROR ─── */
+.err-box{display:none;padding:12px 16px;background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);border-radius:10px;color:var(--red);font-size:12px;margin-bottom:14px;gap:8px;align-items:flex-start;line-height:1.5}
+.err-box.on{display:flex}
+
+/* ══════════════════════════════════
+   DOCUMENT VISUAL PREVIEW
+══════════════════════════════════ */
+#docPreviewWrap{display:none}
+#docPreviewWrap.on{display:block;margin-bottom:14px}
+
+.doc-preview-panel{
+  background:var(--s1);border:1px solid var(--border);border-radius:12px;overflow:hidden;
+}
+.doc-preview-head{
+  padding:12px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+.doc-preview-title{font-size:12px;font-weight:600;color:var(--t2);display:flex;align-items:center;gap:6px}
+.doc-preview-hint{
+  font-size:11px;color:var(--cyan);
+  display:flex;align-items:center;gap:5px;
+  background:rgba(6,182,212,.07);border:1px solid rgba(6,182,212,.2);
+  padding:4px 10px;border-radius:6px;
+}
+
+.doc-scroll-wrap{
+  overflow-x:auto;overflow-y:auto;
+  max-height:70vh;
+  background:#e8ecf0;
+  padding:16px;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;scrollbar-color:var(--border2) transparent;
+}
+.doc-scroll-wrap::-webkit-scrollbar{width:5px;height:5px}
+.doc-scroll-wrap::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* The "paper" */
+.doc-page{
+  background:white;
+  min-width:600px;
+  max-width:820px;
+  margin:0 auto;
+  padding:48px 56px;
+  box-shadow:0 4px 32px rgba(0,0,0,.25);
+  border-radius:3px;
+  position:relative;
+  font-size:13px;
+  line-height:1.8;
+  color:#111;
+  user-select:none;
+  -webkit-user-select:none;
+}
+@media(max-width:600px){
+  .doc-page{padding:24px 20px;min-width:0;font-size:12px}
+  .doc-scroll-wrap{padding:10px}
+}
+
+.doc-page .doc-word{
+  cursor:pointer;
+  border-radius:2px;
+  transition:background .1s;
+  display:inline;
+}
+.doc-page .doc-word:hover{background:rgba(59,130,246,.12)}
+.doc-page .doc-word.selected{
+  background:var(--sel-color);
+  outline:1px solid var(--sel-border);
+  outline-offset:1px;
+  border-radius:2px;
+}
+.doc-page p{margin-bottom:8px}
+.doc-page .empty-para{height:12px}
+
+/* Image placeholder in doc preview */
+.doc-img-placeholder{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(245,158,11,.07);
+  border:1.5px dashed rgba(245,158,11,.35);
+  border-radius:6px;padding:5px 10px;
+  font-size:11px;color:var(--amber);
+  cursor:pointer;transition:.15s;
+  margin:2px 0;
+}
+.doc-img-placeholder:hover{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.6)}
+.doc-img-preview-inline{
+  display:inline-flex;align-items:center;justify-content:center;
+  border:2px solid rgba(59,130,246,.3);
+  border-radius:6px;
+  overflow:hidden;
+  margin:6px 3px;
+  cursor:pointer;
+  transition:all .2s ease;
+  vertical-align:middle;
+  background:rgba(59,130,246,.05);
+  box-shadow:0 2px 8px rgba(59,130,246,.1);
+}
+.doc-img-preview-inline:hover{
+  border-color:rgba(59,130,246,.7);
+  box-shadow:0 4px 14px rgba(59,130,246,.2);
+  transform:scale(1.01);
+}
+.doc-img-preview-inline img{
+  display:block;
+  object-fit:contain;
+  max-width:100%;
+  max-height:100%;
+}
+
+/* Selection tooltip */
+.sel-tooltip{
+  position:fixed;
+  background:var(--s1);border:1px solid var(--border2);
+  border-radius:10px;padding:10px 14px;
+  box-shadow:0 12px 40px rgba(0,0,0,.5);
+  z-index:2000;
+  min-width:220px;max-width:300px;
+  display:none;
+  animation:fadeUp .18s ease;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}}
+.sel-tooltip.on{display:block}
+.sel-tooltip-text{
+  font-size:11px;color:var(--t2);margin-bottom:8px;
+  font-family:'JetBrains Mono',monospace;
+  word-break:break-all;max-height:52px;overflow:hidden;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;
+}
+.sel-tooltip-actions{display:flex;gap:7px}
+.sel-tooltip-btn{
+  flex:1;padding:7px 0;border-radius:7px;font-size:11px;font-weight:600;
+  font-family:'IBM Plex Sans Thai',sans-serif;border:none;cursor:pointer;transition:.15s;
+}
+.sel-btn-add{background:linear-gradient(135deg,var(--blue),var(--indigo));color:#fff}
+.sel-btn-add:hover{filter:brightness(1.1)}
+.sel-btn-cancel{background:var(--s3);color:var(--t2);border:1px solid var(--border2)}
+.sel-btn-cancel:hover{color:var(--red);border-color:rgba(239,68,68,.3)}
+
+/* ─── FIELDS SECTION ─── */
+#fieldsWrap{display:none}
+#fieldsWrap.on{display:block}
+.count-badge{padding:2px 8px;border-radius:16px;background:rgba(59,130,246,.1);color:var(--blue);font-size:10px;font-weight:600;border:1px solid rgba(59,130,246,.2);font-family:'JetBrains Mono',monospace}
+
+/* ─── FIELD CARD ─── */
+.fields-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.f-card{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:11px;padding:14px 16px;
+  transition:border-color .2s;position:relative;
+}
+.f-card:focus-within{border-color:rgba(59,130,246,.4)}
+.f-card.image-card{grid-column:1/-1}
+.f-card.manual-card{border-color:rgba(6,182,212,.2)}
+.f-card.manual-card:focus-within{border-color:rgba(6,182,212,.5)}
+
+.f-label{font-size:10px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding-right:28px}
+.f-type{font-size:9px;padding:2px 6px;border-radius:3px;background:var(--s3);color:var(--t3);border:1px solid var(--border);text-transform:none;letter-spacing:0;font-family:'JetBrains Mono',monospace}
+.f-src-badge{font-size:9px;padding:2px 6px;border-radius:3px;background:rgba(6,182,212,.08);color:var(--cyan);border:1px solid rgba(6,182,212,.2);text-transform:none;letter-spacing:0;font-family:'JetBrains Mono',monospace;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f-img-meta{font-size:9px;padding:2px 7px;border-radius:3px;background:rgba(245,158,11,.08);color:var(--amber);border:1px solid rgba(245,158,11,.2);font-family:'JetBrains Mono',monospace}
+
+.f-input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:9px 11px;color:var(--text);font-size:12px;font-family:'IBM Plex Sans Thai',sans-serif;outline:none;transition:border-color .2s}
+.f-input:focus{border-color:rgba(59,130,246,.5);box-shadow:0 0 0 3px rgba(59,130,246,.07)}
+.f-input.textarea{resize:vertical;min-height:70px;line-height:1.6}
+.f-orig{margin-top:6px;font-size:9px;color:var(--t3);font-family:'JetBrains Mono',monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f-orig span{color:var(--t2)}
+.f-remove{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:5px;background:transparent;border:1px solid var(--border);color:var(--t3);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s}
+.f-remove:hover{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.3);color:var(--red)}
+
+/* image */
+.img-upload-zone{border:2px dashed var(--border2);border-radius:8px;padding:22px;text-align:center;cursor:pointer;transition:.2s;background:var(--bg)}
+.img-upload-zone:hover{border-color:var(--blue)}
+.img-preview-wrap{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.img-thumb{position:relative;width:80px;height:80px;border-radius:8px;overflow:hidden;border:1px solid var(--border);background:var(--s3);flex-shrink:0}
+.img-thumb img{width:100%;height:100%;object-fit:cover}
+.img-thumb .remove-img{position:absolute;top:4px;right:4px;width:20px;height:20px;background:rgba(0,0,0,.75);border-radius:50%;border:none;color:#fff;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.img-placeholder{color:var(--t3);font-size:12px}
+.img-placeholder .ico{font-size:26px;margin-bottom:6px;display:block}
+.img-size-info{margin-top:8px;padding:7px 10px;background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);border-radius:7px;font-size:11px;color:var(--amber);display:flex;align-items:center;gap:6px}
+
+/* empty */
+.empty-fields{grid-column:1/-1;text-align:center;padding:40px;color:var(--t3);font-size:12px}
+.empty-fields .ico{font-size:32px;display:block;margin-bottom:8px;opacity:.35}
+
+/* ─── ADD FIELD BOTTOM SHEET ─── */
+.sheet-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;backdrop-filter:blur(3px)}
+.sheet-bg.on{display:block}
+.sheet{
+  position:fixed;bottom:0;left:0;right:0;z-index:1001;
+  background:var(--s1);border-top:1px solid var(--border2);
+  border-radius:18px 18px 0 0;
+  padding:0 0 max(16px,env(safe-area-inset-bottom));
+  max-height:80vh;overflow-y:auto;
+  transform:translateY(100%);
+  transition:transform .3s cubic-bezier(.32,0,.67,0);
+  -webkit-overflow-scrolling:touch;
+}
+.sheet.on{transform:translateY(0);transition:transform .35s cubic-bezier(.34,1.3,.64,1)}
+.sheet-handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:12px auto 0}
+.sheet-head{padding:14px 18px 0;display:flex;align-items:center;justify-content:space-between}
+.sheet-title{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.sheet-close{width:28px;height:28px;border-radius:7px;background:var(--s3);border:1px solid var(--border2);color:var(--t2);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.sheet-sub{padding:4px 18px 0;font-size:11px;color:var(--t2);line-height:1.5}
+.sheet-body{padding:16px 18px}
+.sheet-form{display:flex;flex-direction:column;gap:13px}
+.sf-group{display:flex;flex-direction:column;gap:5px}
+.sf-label{font-size:10px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.5px}
+.sf-input,.sf-select{
+  background:var(--s2);border:1px solid var(--border2);
+  border-radius:8px;padding:10px 13px;color:var(--text);font-size:14px;
+  font-family:'IBM Plex Sans Thai',sans-serif;outline:none;transition:.2s;width:100%;
+  -webkit-appearance:none;
+}
+.sf-input:focus,.sf-select:focus{border-color:rgba(59,130,246,.5);box-shadow:0 0 0 3px rgba(59,130,246,.07)}
+.sf-select option{background:var(--s2)}
+.sf-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.sel-preview-box{
+  background:var(--s2);border:1px solid rgba(6,182,212,.3);
+  border-radius:8px;padding:10px 13px;
+  font-size:11px;font-family:'JetBrains Mono',monospace;
+  color:var(--cyan);line-height:1.5;word-break:break-all;
+  max-height:64px;overflow:hidden;
+}
+.sel-preview-label{font-size:10px;color:var(--t2);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+
+.sheet-actions{display:flex;gap:10px;padding-top:4px}
+.sheet-actions .btn{flex:1}
+
+/* ─── BUTTONS ─── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:11px 20px;border-radius:9px;font-size:13px;
+  font-family:'IBM Plex Sans Thai',sans-serif;font-weight:600;
+  cursor:pointer;transition:.2s;border:none;
+}
+.btn-primary{background:linear-gradient(135deg,var(--blue),var(--indigo));color:#fff;box-shadow:0 4px 16px rgba(59,130,246,.22)}
+.btn-primary:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 20px rgba(59,130,246,.35)}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn-sec{background:var(--s2);color:var(--text);border:1px solid var(--border)}
+.btn-sec:hover{border-color:var(--blue);color:var(--blue)}
+.btn-ghost{background:transparent;color:var(--t2);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--red);color:var(--red)}
+.btn-cyan{background:linear-gradient(135deg,#0891b2,#06b6d4);color:#fff;box-shadow:0 4px 16px rgba(6,182,212,.2)}
+.btn-cyan:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(6,182,212,.3)}
+.btn-sm{padding:7px 12px;font-size:11px}
+
+/* ─── BOTTOM ACTIONS ─── */
+#actionsWrap{display:none;margin-bottom:60px}
+#actionsWrap.on{display:flex;gap:10px;flex-wrap:wrap;padding-top:4px}
+
+/* ─── TOAST ─── */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);opacity:0;padding:11px 16px;border-radius:10px;font-size:12px;font-weight:500;display:flex;align-items:center;gap:8px;box-shadow:0 8px 28px rgba(0,0,0,.5);transition:all .3s cubic-bezier(.34,1.56,.64,1);z-index:9999;max-width:90vw;pointer-events:none;white-space:nowrap}
+.toast.on{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.success{background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.3);color:var(--green)}
+.toast.error{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);color:var(--red)}
+.toast.info{background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.3);color:var(--blue)}
+
+/* ─── PANEL ACTIONS ─── */
+.panel-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+
+/* ─── FONT TABLE ─── */
+.font-map{width:100%;border-collapse:collapse;font-size:11px}
+.font-map td,.font-map th{padding:8px 12px;border-bottom:1px solid var(--border);text-align:left}
+.font-map th{color:var(--t2);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+.font-map tr:last-child td{border-bottom:none}
+.font-map td:first-child{color:var(--text);font-weight:500}
+.font-map td:nth-child(2){font-family:'JetBrains Mono',monospace;color:var(--blue);font-size:10px}
+.font-map td:nth-child(3){color:var(--amber);font-family:'JetBrains Mono',monospace;font-size:10px}
+
+/* ─── PINCH HINT ─── */
+.pinch-hint{
+  display:none;padding:8px 14px;
+  background:rgba(6,182,212,.07);border:1px solid rgba(6,182,212,.2);
+  border-radius:8px;font-size:11px;color:var(--cyan);
+  margin-bottom:10px;gap:6px;align-items:center;
+}
+@media(max-width:600px){.pinch-hint{display:flex}}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════
+     USAGE GUIDE MODAL
+══════════════════════════════ -->
+<div class="guide-overlay" id="guideOverlay">
+  <div class="guide-modal">
+    <div class="guide-header">
+      <div class="guide-header-top">
+        <div class="guide-logo">📋</div>
+        <div class="guide-title-wrap">
+          <div class="guide-title">Doc<em>Edit</em> Pro <span style="font-size:12px;color:var(--t3);font-weight:400">v3.1</span></div>
+          <div class="guide-subtitle">แก้ไขเอกสาร .docx โดยรักษาฟอร์แมต ฟอนต์ และตำแหน่งรูปภาพครบถ้วน</div>
+        </div>
+        <button class="guide-close-btn" onclick="closeGuide()" title="ปิด">✕</button>
+      </div>
+    </div>
+
+    <div class="guide-body">
+      <div class="guide-steps">
+
+        <div class="guide-step">
+          <div class="guide-step-left">
+            <div class="guide-step-num c-blue">1</div>
+            <div class="guide-step-line"></div>
+          </div>
+          <div class="guide-step-content">
+            <div class="guide-step-title">📁 อัพโหลดไฟล์ .docx <span class="guide-step-tag">Word 2007+</span></div>
+            <div class="guide-step-desc">ลากวางหรือคลิกเลือกไฟล์ Word ระบบจะโหลดและแสดงหน้าเอกสารตัวอย่างพร้อม AI วิเคราะห์ฟิลด์ที่แก้ไขได้อัตโนมัติ</div>
+          </div>
+        </div>
+
+        <div class="guide-step">
+          <div class="guide-step-left">
+            <div class="guide-step-num c-cyan">2</div>
+            <div class="guide-step-line"></div>
+          </div>
+          <div class="guide-step-content">
+            <div class="guide-step-title">👆 แตะ/คลิกข้อความในหน้าเอกสาร</div>
+            <div class="guide-step-desc">ผู้ใช้สามารถเลือกข้อมูลที่ต้องการแก้ไขโดยการกดเลือกบนหน้ากระดาษตัวอย่าง ข้อความที่เลือกจะถูกเพิ่มเป็นฟิลด์แก้ไขด้านล่าง พร้อมให้กรอกข้อมูลใหม่แทนที่</div>
+          </div>
+        </div>
+
+        <div class="guide-step">
+          <div class="guide-step-left">
+            <div class="guide-step-num c-green">3</div>
+            <div class="guide-step-line"></div>
+          </div>
+          <div class="guide-step-content">
+            <div class="guide-step-title">✏️ กรอกข้อมูลในฟิลด์ที่ต้องการ</div>
+            <div class="guide-step-desc">ข้อมูลทั้งหมดจะถูกบันทึกตามที่ผู้ใช้ได้เพิ่มไว้ ฟิลด์ที่ AI ตรวจพบอัตโนมัติก็สามารถแก้ไขได้เช่นกัน <strong style="color:var(--amber)">ถ้าฟิลด์ไหนไม่ได้ใช้ ให้กดลบฟิลด์นั้นออก</strong> เพื่อไม่ให้มีการเปลี่ยนแปลงในเอกสาร</div>
+          </div>
+        </div>
+
+        <div class="guide-step">
+          <div class="guide-step-left">
+            <div class="guide-step-num c-amber">4</div>
+          </div>
+          <div class="guide-step-content">
+            <div class="guide-step-title">🖼️ แก้ไขรูปภาพ <span class="guide-step-tag">ใหม่</span></div>
+            <div class="guide-step-desc">สำหรับฟิลด์รูปภาพ ระบบจะ<strong style="color:var(--text)">รักษาขนาดและตำแหน่งเดิมในเอกสาร</strong>ไว้ครบถ้วน รูปใหม่ที่ใส่จะแทนที่รูปเดิมได้เลยโดยไม่ขยับ layout</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="guide-info-box">
+        💡 <strong>เคล็ดลับ:</strong> ฟิลด์ที่ AI ตรวจพบอัตโนมัติจะแสดงข้อความเดิมในเอกสารเป็น badge สีฟ้า — ตรวจสอบก่อนดาวน์โหลดว่าถูกต้องครบถ้วน หากฟิลด์ไหนไม่ต้องการแก้ไข <strong>ให้กดปุ่ม ✕ ลบออก</strong>เพื่อให้เอกสารคงเนื้อหาเดิมไว้
+      </div>
+    </div>
+
+    <div class="guide-footer">
+      <label class="guide-dont-show">
+        <input type="checkbox" id="dontShowAgain">
+        <span>ไม่ต้องแสดงอีกครั้ง</span>
+      </label>
+      <button class="guide-start-btn" onclick="closeGuide()">
+        เริ่มใช้งาน →
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="brand-mark">📋</div>
+      <div>
+        <div class="brand-name">Doc<em>Edit</em> Pro</div>
+        <div class="brand-sub">แตะข้อความ · แก้ไข · ดาวน์โหลด</div>
+      </div>
+    </div>
+    <div class="ver-badge" onclick="openGuide()" title="คู่มือการใช้งาน">v3.1 · คู่มือ ?</div>
+  </header>
+
+  <div class="steps">
+    <div class="step active" id="s1"><div class="step-n">1</div><span class="lbl">อัพโหลด</span></div>
+    <div class="step-div"></div>
+    <div class="step" id="s2"><div class="step-n">2</div><span class="lbl">วิเคราะห์</span></div>
+    <div class="step-div"></div>
+    <div class="step" id="s3"><div class="step-n">3</div><span class="lbl">แก้ไข</span></div>
+    <div class="step-div"></div>
+    <div class="step" id="s4"><div class="step-n">4</div><span class="lbl">ดาวน์โหลด</span></div>
+  </div>
+
+  <div class="err-box" id="errBox"><span>⚠️</span><div id="errTxt"></div></div>
+
+  <!-- Upload -->
+  <div id="uploadSection">
+    <div class="drop-zone" id="dropZone">
+      <span class="drop-icon">🗂️</span>
+      <div class="drop-title">วางหรือเลือกไฟล์ .docx</div>
+      <div class="drop-sub">ฟอร์แมต ฟอนต์ ตาราง รูปภาพ จะถูกรักษาไว้ครบถ้วน</div>
+      <button class="pick-btn" id="pickBtn">📁 เลือกไฟล์</button>
+      <div class="ext-tags"><span class="ext-tag">.docx</span><span class="ext-tag">Word 2007+</span></div>
+      <input type="file" id="fi" accept=".docx" style="display:none">
+    </div>
+  </div>
+
+  <!-- File bar -->
+  <div class="file-bar" id="fileBar">
+    <div class="file-ico">📄</div>
+    <div class="file-meta">
+      <div class="file-nm" id="fileNm">—</div>
+      <div class="file-sz" id="fileSz">—</div>
+    </div>
+    <div class="ok-badge">✓ โหลด</div>
+    <button class="btn btn-ghost btn-sm" onclick="resetAll()">✕</button>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading" id="loading">
+    <div class="spin"></div>
+    <div class="load-msg" id="loadMsg">กำลังโหลด...</div>
+    <div class="load-sub" id="loadSub">โปรดรอ</div>
+    <div class="prog-wrap"><div class="prog-fill" id="progFill"></div></div>
+  </div>
+
+  <!-- Mobile hint -->
+  <div class="pinch-hint" id="pinchHint">
+    <span>👆</span> บีบ/ขยายเพื่อซูม · แตะข้อความเพื่อเลือกแก้ไข
+  </div>
+
+  <!-- Doc visual preview -->
+  <div id="docPreviewWrap">
+    <div class="doc-preview-panel">
+      <div class="doc-preview-head">
+        <div class="doc-preview-title">📄 หน้าเอกสาร <span style="font-size:10px;color:var(--t3);font-weight:400">(แตะ/คลิกข้อความเพื่อเพิ่มฟิลด์)</span></div>
+        <div class="doc-preview-hint">👆 แตะข้อความ</div>
+      </div>
+      <div class="doc-scroll-wrap" id="docScrollWrap">
+        <div class="doc-page" id="docPage"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Font panel -->
+  <div class="panel" id="fontPanel" style="display:none">
+    <div class="panel-head"><div class="panel-title">🔤 ฟอนต์ในเอกสาร</div></div>
+    <div style="padding:0"><table class="font-map"><thead><tr><th>ฟอนต์</th><th>ขนาด</th><th>ตัวอย่าง</th></tr></thead><tbody id="fontBody"></tbody></table></div>
+  </div>
+
+  <!-- Fields -->
+  <div id="fieldsWrap">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">✏️ ฟิลด์แก้ไข <span class="count-badge" id="cnt">0</span></div>
+        <div class="panel-actions">
+          <button class="btn btn-cyan btn-sm" onclick="openSheet(null)">＋ เพิ่มฟิลด์</button>
+          <button class="btn btn-ghost btn-sm" onclick="resetFields()">↺ รีเซ็ต</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="fields-grid" id="fieldsGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div id="actionsWrap">
+    <button class="btn btn-primary" id="dlBtn" onclick="doDownload()">⬇️ ดาวน์โหลด .docx</button>
+    <button class="btn btn-sec" onclick="resetAll()">📁 ใหม่</button>
+  </div>
+</div>
+
+<!-- Selection tooltip (desktop) -->
+<div class="sel-tooltip" id="selTooltip">
+  <div class="sel-tooltip-text" id="selTooltipText"></div>
+  <div class="sel-tooltip-actions">
+    <button class="sel-tooltip-btn sel-btn-add" onclick="confirmFromTooltip()">＋ เพิ่มเป็นฟิลด์</button>
+    <button class="sel-tooltip-btn sel-btn-cancel" onclick="clearDocSelection()">ยกเลิก</button>
+  </div>
+</div>
+
+<!-- Bottom sheet -->
+<div class="sheet-bg" id="sheetBg" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <div class="sheet-title">➕ เพิ่มฟิลด์แก้ไข</div>
+    <button class="sheet-close" onclick="closeSheet()">✕</button>
+  </div>
+  <div class="sheet-sub" id="sheetSub">กรอกข้อมูลฟิลด์ที่ต้องการแก้ไข</div>
+  <div class="sheet-body">
+    <div class="sheet-form">
+      <div id="selPreviewGroup" style="display:none">
+        <div class="sel-preview-label">ข้อความที่เลือก (จะถูกแทนที่)</div>
+        <div class="sel-preview-box" id="selPreviewBox"></div>
+      </div>
+      <div class="sf-row">
+        <div class="sf-group">
+          <div class="sf-label">ชื่อฟิลด์</div>
+          <input class="sf-input" id="sfLabel" placeholder="เช่น ชื่อ, วันที่">
+        </div>
+        <div class="sf-group">
+          <div class="sf-label">ประเภท</div>
+          <select class="sf-select" id="sfType">
+            <option value="text">ข้อความ</option>
+            <option value="textarea">ข้อความยาว</option>
+            <option value="email">อีเมล</option>
+            <option value="tel">โทรศัพท์</option>
+            <option value="date">วันที่</option>
+            <option value="number">ตัวเลข</option>
+            <option value="image">รูปภาพ</option>
+          </select>
+        </div>
+      </div>
+      <div class="sf-group" id="sfValueGroup">
+        <div class="sf-label">ข้อความเดิมในเอกสาร</div>
+        <input class="sf-input" id="sfValue" placeholder="ข้อความที่ต้องการแทนที่">
+        <div style="font-size:9px;color:var(--t3);margin-top:3px">ต้องตรงกับเอกสารทุกตัวอักษร</div>
+      </div>
+      <div class="sf-group">
+        <div class="sf-label">Placeholder</div>
+        <input class="sf-input" id="sfPlaceholder" placeholder="ข้อความช่วยจำ">
+      </div>
+      <div class="sheet-actions">
+        <button class="btn btn-ghost" onclick="closeSheet()">ยกเลิก</button>
+        <button class="btn btn-cyan" onclick="confirmSheet()">✓ เพิ่มฟิลด์</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+/* ══════════════════════════════════
+   GUIDE MODAL
+══════════════════════════════════ */
+function openGuide(){
+  const ov=document.getElementById('guideOverlay');
+  ov.style.display='flex';
+  ov.classList.remove('hide');
+}
+function closeGuide(){
+  const ov=document.getElementById('guideOverlay');
+  const cb=document.getElementById('dontShowAgain');
+  if(cb.checked) localStorage.setItem('docedit_guide_hidden','1');
+  ov.classList.add('hide');
+  setTimeout(()=>{ov.style.display='none'},260);
+}
+// Show on first visit
+(function(){
+  if(localStorage.getItem('docedit_guide_hidden')==='1'){
+    document.getElementById('guideOverlay').style.display='none';
+  }
+})();
+// Close on overlay click (outside modal)
+document.getElementById('guideOverlay').addEventListener('click',function(e){
+  if(e.target===this) closeGuide();
+});
+
+
+/* ── State ── */
+let gFile=null,gZip=null,gDocXML='',gRels={};
+let gFields=[],gOrig={},gImgQueue={};
+let gExtractedText='',gFontMap={};
+let gDocParas=[];
+let gSelectedText='';
+let gSelectedWords=[];
+// Image metadata from XML: {relId -> {cx,cy,name,rId,partName}}
+let gDocImages=[];
+let PizZip=null,mammoth=null;
+const $=id=>document.getElementById(id);
+
+/* ── Libraries ── */
+function loadScript(src){
+  return new Promise((res,rej)=>{
+    const s=document.createElement('script');s.src=src;
+    s.onload=res;s.onerror=()=>rej(new Error('Failed:'+src));
+    document.head.appendChild(s);
+  });
+}
+async function loadLibraries(){
+  await loadScript('https://unpkg.com/pizzip@3.1.4/dist/pizzip.js');
+  await loadScript('https://unpkg.com/mammoth@1.6.0/mammoth.browser.min.js');
+  PizZip=window.PizZip;mammoth=window.mammoth;
+  if(!PizZip||!mammoth) throw new Error('Library load failed');
+}
+
+/* ── Upload wiring ── */
+const dz=$('dropZone'),fi=$('fi'),pickBtn=$('pickBtn');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');if(e.dataTransfer.files[0])go(e.dataTransfer.files[0])});
+dz.addEventListener('click',e=>{if(e.target===pickBtn||pickBtn.contains(e.target))return;fi.click()});
+pickBtn.addEventListener('click',e=>{e.stopPropagation();fi.click()});
+fi.addEventListener('change',e=>{if(e.target.files[0])go(e.target.files[0])});
+
+/* ── Main pipeline ── */
+async function go(file){
+  if(!/\.docx$/i.test(file.name)){showErr('รองรับเฉพาะ .docx');return}
+  gFile=file;hideErr();setStep(2);
+  $('uploadSection').style.display='none';
+  $('fileBar').classList.add('on');
+  $('fileNm').textContent=file.name;
+  $('fileSz').textContent=fmtSize(file.size);
+  showLoad('โหลด libraries…','');prog(10);
+  try{
+    if(!window.PizZip||!window.mammoth) await loadLibraries();
+    else{PizZip=window.PizZip;mammoth=window.mammoth;}
+  }catch(e){showErr('โหลด library ไม่ได้: '+e.message);hideLoad();return}
+  prog(20);showLoad('อ่านโครงสร้างเอกสาร…','XML + ฟอนต์');
+  const buf=await file.arrayBuffer();
+  try{gZip=new PizZip(buf)}catch(e){showErr('เปิดไฟล์ไม่ได้: '+e.message);hideLoad();return}
+  try{gDocXML=gZip.file('word/document.xml').asText()}catch(e){showErr('ไม่พบ document.xml');hideLoad();return}
+  gFontMap=extractFonts(gDocXML);renderFontTable();
+  prog(40);
+  try{
+    const res=await mammoth.extractRawText({arrayBuffer:buf});
+    gExtractedText=res.value;
+  }catch(e){console.warn(e)}
+  prog(50);
+  // Parse rels (images)
+  try{const r=gZip.file('word/_rels/document.xml.rels').asText();parseRels(r)}catch(e){}
+  // Parse image metadata from XML (size + position)
+  gDocImages=parseDocImages(gDocXML);
+  prog(55);
+
+  buildDocPreview(gDocXML,gExtractedText);
+  prog(70);
+
+  showLoad('AI ตรวจจับฟิลด์…','Claude วิเคราะห์เนื้อหา');
+  try{await detectFields(gExtractedText,gDocXML)}
+  catch(e){console.warn('AI fallback:',e);gFields=fallbackFields(gExtractedText);toast('⚠️ ใช้ regex fallback','info')}
+  prog(100);
+  setTimeout(()=>{
+    hideLoad();
+    $('docPreviewWrap').classList.add('on');
+    renderFields();
+    setStep(3);
+    $('fieldsWrap').classList.add('on');
+    $('actionsWrap').classList.add('on');
+    if(/Mobi|Android/i.test(navigator.userAgent)) $('pinchHint').style.display='flex';
+  },300);
+}
+
+/* ══════════════════════════════════
+   IMAGE METADATA PARSING
+   Extracts size (cx/cy in EMU) and rId for each image in document XML
+══════════════════════════════════ */
+function parseDocImages(xml){
+  const images=[];
+  // Match inline drawings
+  const inlineRe=/<wp:inline\b[^>]*>([\s\S]*?)<\/wp:inline>/g;
+  let m;
+  while((m=inlineRe.exec(xml))!==null){
+    const inner=m[1];
+    const cxM=inner.match(/cx="(\d+)"/);
+    const cyM=inner.match(/cy="(\d+)"/);
+    const ridM=inner.match(/r:embed="([^"]+)"/);
+    const nameM=inner.match(/name="([^"]*)"/);
+    const descrM=inner.match(/descr="([^"]*)"/);
+    if(ridM){
+      images.push({
+        type:'inline',
+        cx:cxM?parseInt(cxM[1]):914400,
+        cy:cyM?parseInt(cyM[1]):914400,
+        rId:ridM[1],
+        name:nameM?nameM[1]:'',
+        descr:descrM?descrM[1]:'',
+        xmlSnippet:m[0]
+      });
+    }
+  }
+  // Match anchored drawings
+  const anchorRe=/<wp:anchor\b[^>]*>([\s\S]*?)<\/wp:anchor>/g;
+  while((m=anchorRe.exec(xml))!==null){
+    const inner=m[1];
+    const cxM=inner.match(/cx="(\d+)"/);
+    const cyM=inner.match(/cy="(\d+)"/);
+    const ridM=inner.match(/r:embed="([^"]+)"/);
+    const nameM=inner.match(/name="([^"]*)"/);
+    // Position (in EMU)
+    const posXM=inner.match(/<wp:posOffset[^>]*>(-?\d+)<\/wp:posOffset>/);
+    const posYM=inner.match(/<wp:posOffset[^>]*>(-?\d+)<\/wp:posOffset>/g);
+    images.push({
+      type:'anchor',
+      cx:cxM?parseInt(cxM[1]):914400,
+      cy:cyM?parseInt(cyM[1]):914400,
+      rId:ridM?ridM[1]:'',
+      name:nameM?nameM[1]:'',
+      posX:posXM?parseInt(posXM[1]):0,
+      posY:posYM&&posYM[1]?parseInt(posYM[1].match(/>(-?\d+)</)[1]):0,
+      xmlSnippet:m[0]
+    });
+  }
+  return images;
+}
+
+/* Convert EMU to px (96dpi screen, 914400 EMU/inch) */
+function emuToPx(emu){return Math.round(emu/914400*96)}
+
+/* ── Visual doc preview ── */
+function buildDocPreview(xml, plainText){
+  const page=$('docPage');
+  page.innerHTML='';
+
+  const parasXml=[];
+  const pRe=/<w:p\b[^>]*>([\s\S]*?)<\/w:p>/g;
+  let pm;
+  while((pm=pRe.exec(xml))!==null){
+    const pInner=pm[1];
+    const tRe=/<w:t[^>]*>([^<]*)<\/w:t>/g;
+    let tm,line='';
+    while((tm=tRe.exec(pInner))!==null) line+=tm[1];
+    parasXml.push(line);
+  }
+  const paras=parasXml.length>0?parasXml:plainText.split('\n');
+
+  // Also render image placeholders in the doc
+  const imgPlaceholders=buildImagePlaceholders();
+
+  // Inject image placeholders at the top if document has images
+  if(imgPlaceholders.length>0){
+    const imgRow=document.createElement('div');
+    imgRow.style.cssText='display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px dashed rgba(245,158,11,0.2)';
+    imgPlaceholders.forEach(el=>imgRow.appendChild(el));
+    page.appendChild(imgRow);
+  }
+
+  paras.forEach((raw,pi)=>{
+    const p=document.createElement('p');
+    const trimmed=raw.trim();
+    if(!trimmed){p.className='empty-para';page.appendChild(p);return}
+    const tokens=trimmed.split(/(\s+)/);
+    tokens.forEach((tok)=>{
+      if(/^\s+$/.test(tok)){
+        p.appendChild(document.createTextNode(tok));
+      }else{
+        const sp=document.createElement('span');
+        sp.className='doc-word';
+        sp.textContent=tok;
+        sp.dataset.para=pi;
+        sp.dataset.val=tok;
+        attachWordEvents(sp);
+        p.appendChild(sp);
+      }
+    });
+    page.appendChild(p);
+  });
+
+  attachDragSelect(page);
+}
+
+/* Build image placeholder/preview elements from gDocImages */
+function buildImagePlaceholders(){
+  const els=[];
+
+  gDocImages.forEach((img,idx)=>{
+    const mediaPath=gRels[img.rId];
+
+    const w=Math.min(emuToPx(img.cx),140);
+    const aspect=img.cx>0?img.cy/img.cx:1;
+
+    const dispW=w;
+    const dispH=Math.max(60,Math.round(dispW*aspect));
+
+    const wrap=document.createElement('div');
+    wrap.className='doc-img-preview-inline';
+
+    wrap.style.width=dispW+'px';
+    wrap.style.height=dispH+'px';
+
+    wrap.title=`รูปที่ ${idx+1}`;
+
+    // โหลด preview image อย่างเดียว
+    if(mediaPath){
+      try{
+        const imgFile=
+          gZip.file('word/'+mediaPath) ||
+          gZip.file(mediaPath);
+
+        if(imgFile){
+          const ext=(mediaPath.split('.').pop()||'png').toLowerCase();
+
+          // รองรับเฉพาะ browser preview ได้จริง
+          const allowed=['png','jpg','jpeg','gif','webp'];
+
+          if(allowed.includes(ext)){
+
+            const mimeMap={
+              png:'image/png',
+              jpg:'image/jpeg',
+              jpeg:'image/jpeg',
+              gif:'image/gif',
+              webp:'image/webp'
+            };
+
+            const blob=new Blob(
+              [imgFile.asUint8Array()],
+              {type:mimeMap[ext]}
+            );
+
+            const url=URL.createObjectURL(blob);
+
+            const imgTag=document.createElement('img');
+
+            imgTag.src=url;
+            imgTag.loading='lazy';
+
+            imgTag.style.width='100%';
+            imgTag.style.height='100%';
+            imgTag.style.objectFit='contain';
+            imgTag.style.display='block';
+
+            // ถ้ารูปเสีย
+            imgTag.onerror=()=>{
+              wrap.innerHTML=`
+                <div style="
+                  display:flex;
+                  align-items:center;
+                  justify-content:center;
+                  width:100%;
+                  height:100%;
+                  font-size:11px;
+                  color:#f59e0b;
+                  text-align:center;
+                  padding:6px;
+                ">
+                  🖼️ ไม่สามารถแสดงรูปได้
+                </div>
+              `;
+            };
+
+            wrap.appendChild(imgTag);
+
+          }else{
+
+            // ไฟล์ประเภท Word Browser เปิดไม่ได้
+            wrap.innerHTML=`
+              <div style="
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                width:100%;
+                height:100%;
+                font-size:11px;
+                color:#94a3b8;
+                text-align:center;
+                padding:6px;
+                line-height:1.5;
+              ">
+                📄 ${ext.toUpperCase()}<br>
+                Preview ไม่รองรับ
+              </div>
+            `;
+          }
+        }
+
+      }catch(err){
+        console.warn('preview image error',err);
+
+        wrap.innerHTML=`
+          <div style="
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            width:100%;
+            height:100%;
+            font-size:11px;
+            color:#ef4444;
+            text-align:center;
+            padding:6px;
+          ">
+            ❌ โหลดรูปไม่ได้
+          </div>
+        `;
+      }
+    }
+
+    // click เพื่อเปิด image field
+    const capturedImg=img;
+    const capturedIdx=idx;
+
+    wrap.addEventListener('click',()=>
+      openImageFieldSheet(
+        capturedImg,
+        capturedIdx,
+        mediaPath
+      )
+    );
+
+    els.push(wrap);
+  });
+
+  return els;
+}
+
+/* Open sheet pre-filled for image replacement */
+function openImageFieldSheet(imgMeta,idx,mediaPath){
+  _sheetPendingText='';
+  _sheetPendingImage={imgMeta,idx,mediaPath};
+
+  $('sfLabel').value=imgMeta.name||`รูปภาพที่ ${idx+1}`;
+  $('sfType').value='image';
+  $('sfPlaceholder').value='';
+  $('sfValue').value='';
+  $('selPreviewGroup').style.display='none';
+  $('sfValueGroup').style.display='none';
+
+  $('sheetBg').classList.add('on');
+  $('sheet').classList.add('on');
+  setTimeout(()=>$('sfLabel').focus(),350);
+}
+let _sheetPendingImage=null;
+
+/* Word tap/click */
+let _tapTimer=null;
+let _selStart=null;
+let _isDragging=false;
+
+function attachWordEvents(sp){
+  sp.addEventListener('touchstart',e=>{
+    _tapTimer=setTimeout(()=>{selectSingleWord(sp);},300);
+  },{passive:true});
+  sp.addEventListener('touchend',e=>{
+    clearTimeout(_tapTimer);
+    if(!_isDragging) selectSingleWord(sp);
+  },{passive:true});
+  sp.addEventListener('mousedown',e=>{
+    if(e.button!==0)return;
+    _isDragging=false;_selStart=sp;e.preventDefault();
+  });
+  sp.addEventListener('mouseenter',e=>{
+    if(_selStart&&e.buttons===1){_isDragging=true;dragSelectRange(_selStart,sp);}
+  });
+  sp.addEventListener('mouseup',e=>{
+    if(e.button!==0)return;
+    if(!_isDragging) selectSingleWord(sp);
+    else finaliseRangeSelect(e);
+    _selStart=null;
+  });
+}
+
+function attachDragSelect(page){
+  document.addEventListener('mouseup',()=>{
+    if(_selStart){_selStart=null;_isDragging=false;}
+  });
+}
+
+function selectSingleWord(sp){
+  clearDocHighlight();
+  sp.classList.add('selected');
+  gSelectedWords=[sp];gSelectedText=sp.dataset.val;
+  showSelectionUI(sp,gSelectedText);
+}
+
+function dragSelectRange(startEl,endEl){
+  const allWords=Array.from(document.querySelectorAll('.doc-word'));
+  const si=allWords.indexOf(startEl),ei=allWords.indexOf(endEl);
+  if(si<0||ei<0)return;
+  const from=Math.min(si,ei),to=Math.max(si,ei);
+  clearDocHighlight();
+  gSelectedWords=allWords.slice(from,to+1);
+  gSelectedWords.forEach(w=>w.classList.add('selected'));
+  gSelectedText=gSelectedWords.map(w=>w.dataset.val).join(' ');
+}
+
+function finaliseRangeSelect(e){
+  if(gSelectedWords.length>0){
+    const last=gSelectedWords[gSelectedWords.length-1];
+    showSelectionUI(last,gSelectedText);
+  }
+  _isDragging=false;
+}
+
+function clearDocHighlight(){
+  document.querySelectorAll('.doc-word.selected').forEach(w=>w.classList.remove('selected'));
+  gSelectedWords=[];gSelectedText='';hideTooltip();
+}
+
+function showSelectionUI(anchorEl,text){
+  const isMobile=/Mobi|Android/i.test(navigator.userAgent)||window.innerWidth<600;
+  if(isMobile) openSheet(text);
+  else showTooltip(anchorEl,text);
+}
+
+function showTooltip(anchorEl,text){
+  const tt=$('selTooltip');
+  $('selTooltipText').textContent=text.length>80?text.slice(0,80)+'…':text;
+  tt.classList.add('on');
+  const rect=anchorEl.getBoundingClientRect();
+  let top=rect.bottom+8+window.scrollY,left=rect.left+window.scrollX;
+  const ttW=240;
+  if(left+ttW>window.innerWidth-10) left=window.innerWidth-ttW-10;
+  if(left<6) left=6;
+  tt.style.top=top+'px';tt.style.left=left+'px';
+}
+function hideTooltip(){$('selTooltip').classList.remove('on')}
+function confirmFromTooltip(){hideTooltip();openSheet(gSelectedText);}
+
+document.addEventListener('mousedown',e=>{
+  const page=$('docPage'),tt=$('selTooltip');
+  if(page&&!page.contains(e.target)&&tt&&!tt.contains(e.target)) clearDocHighlight();
+});
+
+/* ── Bottom Sheet ── */
+let _sheetPendingText='';
+
+function openSheet(selectedText){
+  _sheetPendingImage=null;
+  _sheetPendingText=selectedText||'';
+  $('sfLabel').value='';
+  $('sfType').value='text';
+  $('sfPlaceholder').value='';
+  $('sfValue').value=selectedText||'';
+
+  if(selectedText){
+    $('selPreviewGroup').style.display='block';
+    $('selPreviewBox').textContent=selectedText.length>120?selectedText.slice(0,120)+'…':selectedText;
+    const words=selectedText.trim().split(/\s+/).slice(0,5).join(' ');
+    $('sfLabel').value=words.length>30?words.slice(0,30)+'…':words;
+    $('sfValueGroup').style.display='none';
+  }else{
+    $('selPreviewGroup').style.display='none';
+    $('sfValueGroup').style.display='block';
+  }
+
+  $('sheetBg').classList.add('on');
+  $('sheet').classList.add('on');
+  setTimeout(()=>$('sfLabel').focus(),350);
+}
+
+function closeSheet(){
+  $('sheetBg').classList.remove('on');
+  $('sheet').classList.remove('on');
+  _sheetPendingImage=null;
+  clearDocHighlight();
+}
+
+function confirmSheet(){
+  const label=$('sfLabel').value.trim();
+  const type=$('sfType').value;
+  const ph=$('sfPlaceholder').value.trim();
+  const val=($('sfValue').value||_sheetPendingText||'').trim();
+
+  if(!label){toast('⚠️ กรุณากรอกชื่อฟิลด์','error');$('sfLabel').focus();return}
+
+  const baseId=label.toLowerCase().replace(/\s+/g,'_').replace(/[^a-z0-9_ก-๙]/g,'').slice(0,20)||'field';
+  let id=baseId,n=2;
+  while(gFields.find(f=>f.id===id)) id=baseId+'_'+(n++);
+
+  if(type==='image'||_sheetPendingImage){
+    // Image field with metadata from doc
+    const imgMeta=_sheetPendingImage?_sheetPendingImage.imgMeta:null;
+    gFields.push({
+      id,label,type:'image',value:'',
+      placeholder:ph||`เลือกรูปแทน${label}`,
+      runMeta:null,manual:true,
+      imgMeta:imgMeta,
+      imgMediaPath:_sheetPendingImage?_sheetPendingImage.mediaPath:null
+    });
+    gOrig[id]='';
+  } else {
+    const meta=val?getRunMeta(gDocXML,val):null;
+    gFields.push({id,label,type,value:val,placeholder:ph||`กรอก${label}`,runMeta:meta,manual:true});
+    gOrig[id]=val;
+    if(val) markDocAsField(val);
+  }
+
+  closeSheet();
+  renderFields();
+  setTimeout(()=>{const card=$('card_'+id);if(card)card.scrollIntoView({behavior:'smooth',block:'center'});},200);
+  toast(`✅ เพิ่มฟิลด์ "${label}" แล้ว`,'success');
+}
+
+function markDocAsField(text){
+  if(!text)return;
+  document.querySelectorAll('.doc-word').forEach(w=>{
+    if(w.dataset.val===text.trim()||text.includes(w.dataset.val)){
+      w.style.background='rgba(16,185,129,0.15)';
+      w.style.borderBottom='1px solid rgba(16,185,129,0.5)';
+    }
+  });
+}
+
+/* ── Font extraction ── */
+function extractFonts(xml){
+  const map={};
+  const re=/<w:r\b[^>]*>([\s\S]*?)<\/w:r>/g;let m;
+  while((m=re.exec(xml))!==null){
+    const inner=m[1];
+    const fm=inner.match(/w:ascii="([^"]+)"/)|| inner.match(/w:hAnsi="([^"]+)"/);
+    const szm=inner.match(/<w:sz\s+w:val="(\d+)"/);
+    const tm=inner.match(/<w:t[^>]*>([^<]+)<\/w:t>/);
+    if(fm){const f=fm[1],sz=szm?(parseInt(szm[1])/2)+'pt':'?pt';if(!map[f])map[f]={sizes:new Set(),sample:''};map[f].sizes.add(sz);if(tm&&!map[f].sample)map[f].sample=tm[1].trim().slice(0,22);}
+  }
+  return map;
+}
+function renderFontTable(){
+  const entries=Object.entries(gFontMap);if(!entries.length)return;
+  $('fontPanel').style.display='block';
+  $('fontBody').innerHTML=entries.map(([fn,info])=>`<tr><td>${esc(fn)}</td><td>${[...info.sizes].join(', ')}</td><td>${esc(info.sample||'—')}</td></tr>`).join('');
+}
+
+function parseRels(xml){
+  const re=/<Relationship\s+Id="([^"]+)"\s+Type="[^"]*\/image"\s+Target="([^"]+)"/g;let m;
+  while((m=re.exec(xml))!==null) gRels[m[1]]=m[2];
+}
+
+/* ── AI field detection ── */
+async function detectFields(text,xml){
+  const sample=text.slice(0,5000);
+  const prompt=`วิเคราะห์เอกสาร Word ภาษาไทย/อังกฤษ หาฟิลด์ข้อมูลที่แก้ไขได้ทั้งหมด\n\nเนื้อหา:\n"""\n${sample}\n"""\n\nตอบ JSON array เท่านั้น:\n[{"id":"snake_id","label":"ชื่อฟิลด์","type":"text|email|tel|date|number|textarea|image","value":"ข้อความตรงๆจากเอกสาร","placeholder":"ตัวอย่าง"}]\n\nกฎ: value ต้องตรงกับเอกสารทุกตัวอักษร, type=image เฉพาะรูป, ตอบ JSON ล้วนไม่มี backtick`;
+  const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1500,messages:[{role:'user',content:prompt}]})});
+  if(!res.ok) throw new Error('API '+res.status);
+  const data=await res.json();
+  const raw=data.content.map(c=>c.text||'').join('');
+  const parsed=JSON.parse(raw.replace(/```json|```/g,'').trim());
+  gFields=parsed.map((f,i)=>{
+    if(f.type==='image'){
+      // Match AI-detected image field to actual doc image by index
+      const imgMeta=gDocImages[i]||gDocImages[0]||null;
+      const mediaPath=imgMeta?gRels[imgMeta.rId]:null;
+      return{...f,runMeta:null,manual:false,imgMeta,imgMediaPath:mediaPath};
+    }
+    return{...f,runMeta:getRunMeta(xml,f.value),manual:false};
+  });
+  gOrig={};gFields.forEach(f=>gOrig[f.id]=f.value||'');
+  gFields.forEach(f=>{if(f.value&&f.type!=='image') markDocAsField(f.value);});
+}
+
+function getRunMeta(xml,value){
+  if(!value||value.length<2)return null;
+  const escaped=value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const re=new RegExp(`<w:rPr>([\\s\\S]*?)<\\/w:rPr>[\\s\\S]*?<w:t[^>]*>${escaped}`);
+  const m=xml.match(re);if(!m)return null;
+  const rpr=m[1];
+  return{font:(rpr.match(/w:ascii="([^"]+)"/)|| rpr.match(/w:hAnsi="([^"]+)"/))?.[1]||null,size:rpr.match(/<w:sz\s+w:val="(\d+)"/)?.[1]?parseInt(rpr.match(/<w:sz\s+w:val="(\d+)"/)[1])/2:null};
+}
+
+function fallbackFields(text){
+  const fields=[];
+  const pats=[
+    {re:/(?:ชื่อ|name)[:\s]+([^\n\r]{1,60})/i,label:'ชื่อ',id:'name',type:'text'},
+    {re:/(?:นามสกุล|lastname)[:\s]+([^\n\r]{1,60})/i,label:'นามสกุล',id:'lastname',type:'text'},
+    {re:/(?:อีเมล|email)[:\s]+(\S+)/i,label:'อีเมล',id:'email',type:'email'},
+    {re:/(?:โทร|เบอร์|tel|phone)[:\s]*([\d\-+\s]{8,20})/i,label:'โทร',id:'phone',type:'tel'},
+    {re:/(?:วันที่|date)[:\s]+([^\n\r]{1,40})/i,label:'วันที่',id:'date',type:'date'},
+    {re:/(?:ที่อยู่|address)[:\s]+([^\n\r]{1,120})/i,label:'ที่อยู่',id:'address',type:'textarea'},
+  ];
+  pats.forEach(({re,label,id,type})=>{
+    const m=text.match(re);const val=m?m[1].trim():'';
+    if(m){fields.push({id,label,type,value:val,placeholder:`กรอก${label}`,runMeta:null,manual:false,imgMeta:null});gOrig[id]=val;}
+  });
+  if(!fields.length){
+    ['name','email','phone'].forEach((id,i)=>{
+      const labels=['ชื่อ','อีเมล','โทร'],types=['text','email','tel'];
+      fields.push({id,label:labels[i],type:types[i],value:'',placeholder:`กรอก${labels[i]}`,runMeta:null,manual:false,imgMeta:null});gOrig[id]='';
+    });
+  }
+  return fields;
+}
+
+/* ── Render fields ── */
+function renderFields(){
+  const grid=$('fieldsGrid');grid.innerHTML='';
+  $('cnt').textContent=gFields.length+' ฟิลด์';
+  if(!gFields.length){
+    grid.innerHTML=`<div class="empty-fields"><span class="ico">👆</span>แตะข้อความบนเอกสารด้านบน<br>เพื่อเพิ่มฟิลด์แก้ไข</div>`;
+    return;
+  }
+  const tl={text:'ข้อความ',email:'อีเมล',tel:'โทร',date:'วันที่',textarea:'ยาว',number:'ตัวเลข',image:'รูป'};
+  gFields.forEach(f=>{
+    const card=document.createElement('div');
+    card.className='f-card'+(f.type==='image'?' image-card':'')+(f.manual?' manual-card':'');
+    card.id='card_'+f.id;
+
+    const srcBadge=f.value&&f.type!=='image'?`<span class="f-src-badge" title="${esc(f.value)}">${esc(f.value.slice(0,18)+(f.value.length>18?'…':''))}</span>`:'';
+
+    let imgMetaBadge='';
+    if(f.type==='image'&&f.imgMeta){
+      const wcm=Math.round(f.imgMeta.cx/914400*2.54);
+      const hcm=Math.round(f.imgMeta.cy/914400*2.54);
+      imgMetaBadge=`<span class="f-img-meta">📐 ${wcm}×${hcm}cm</span>`;
+    }
+
+    let inp='';
+    if(f.type==='image'){
+      const hasImgMeta=f.imgMeta!=null;
+      const imgMetaInfo=hasImgMeta?`<div class="img-size-info">📐 ขนาดจากเอกสารต้นฉบับ: <strong>${Math.round(f.imgMeta.cx/914400*2.54)}cm × ${Math.round(f.imgMeta.cy/914400*2.54)}cm</strong> — รูปใหม่จะถูกปรับให้พอดีอัตโนมัติ</div>`:'<div class="img-size-info" style="color:var(--t3);border-color:var(--border)">ℹ️ รูปใหม่จะถูกแทรกที่ท้ายเอกสาร</div>';
+      inp=`<div class="img-upload-zone" onclick="document.getElementById('imgfi_${f.id}').click()"><div class="img-placeholder"><span class="ico">🖼️</span>คลิกเลือกรูปใหม่<small style="font-size:10px;color:var(--t4);display:block;margin-top:3px">PNG, JPG — จะแทนที่รูปเดิมในตำแหน่งเดิม</small></div></div><input type="file" id="imgfi_${f.id}" accept="image/*" style="display:none" onchange="handleImgUpload('${f.id}',this)"><div class="img-preview-wrap" id="imgprev_${f.id}"></div>${imgMetaInfo}`;
+    } else if(f.type==='textarea'){
+      inp=`<textarea class="f-input textarea" id="inp_${f.id}" placeholder="${esc(f.placeholder||'')}">${esc(f.value||'')}</textarea>`;
+    } else {
+      const t2h={text:'text',email:'email',tel:'tel',date:'date',number:'number'};
+      inp=`<input class="f-input" type="${t2h[f.type]||'text'}" id="inp_${f.id}" value="${esc(f.value||'')}" placeholder="${esc(f.placeholder||'')}">`;
+    }
+    card.innerHTML=`<button class="f-remove" onclick="removeField('${f.id}')" title="ลบฟิลด์นี้">✕</button><div class="f-label">${esc(f.label)}<span class="f-type">${tl[f.type]||f.type}</span>${srcBadge}${imgMetaBadge}</div>${inp}${f.value&&f.type!=='image'?`<div class="f-orig">เดิม: <span>${esc(f.value.slice(0,40)+(f.value.length>40?'…':''))}</span></div>`:''}`;
+    grid.appendChild(card);
+  });
+}
+
+function removeField(id){
+  gFields=gFields.filter(f=>f.id!==id);delete gOrig[id];delete gImgQueue[id];
+  renderFields();toast('🗑️ ลบฟิลด์แล้ว','info');
+}
+
+/* ── Image upload ── */
+function handleImgUpload(fieldId,input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const dataUrl=e.target.result;
+    gImgQueue[fieldId]={file,dataUrl};
+    const prev=$('imgprev_'+fieldId);prev.innerHTML='';
+    const thumb=document.createElement('div');thumb.className='img-thumb';
+    thumb.innerHTML=`<img src="${dataUrl}"><button class="remove-img" onclick="removeImg('${fieldId}')">✕</button>`;
+    prev.appendChild(thumb);
+    toast('📸 เลือกรูปแล้ว — จะรักษาขนาดเดิม','success');
+  };
+  reader.readAsDataURL(file);
+}
+function removeImg(fieldId){delete gImgQueue[fieldId];const p=$('imgprev_'+fieldId);if(p)p.innerHTML=''}
+
+/* ════════════════════════════════════
+   DOWNLOAD with image position/size preservation
+════════════════════════════════════ */
+async function doDownload(){
+  const btn=$('dlBtn');btn.disabled=true;btn.textContent='⏳ กำลังสร้าง...';
+  try{
+    const vals={};
+    gFields.forEach(f=>{if(f.type==='image')return;const el=$('inp_'+f.id);if(el)vals[f.id]=el.value});
+    let xml=gDocXML;
+
+    // Text replacements
+    gFields.forEach(f=>{
+      if(f.type==='image')return;
+      const orig=gOrig[f.id]||'';const nv=vals[f.id]||'';
+      if(nv===orig)return;
+      if(orig.length>0) xml=xmlReplaceText(xml,orig,nv);
+      else if(nv.length>0) xml=injectAfterLabel(xml,f.label,nv);
+    });
+
+    let relXml='',ctXml='';
+    try{relXml=gZip.file('word/_rels/document.xml.rels').asText()}
+    catch(e){relXml='<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>'}
+    try{ctXml=gZip.file('[Content_Types].xml').asText()}catch(e){}
+
+    let imgRidNum=Object.keys(gRels).length+100;
+
+    // ── Image replacements with preserved size/position ──
+    for(const[fieldId,imgData] of Object.entries(gImgQueue)){
+      const field=gFields.find(f=>f.id===fieldId);
+      if(!field)continue;
+
+      const ext=(imgData.file.type.split('/')[1]||'png').replace('jpeg','jpg');
+      const safeExt=ext==='jpg'?'jpg':ext==='gif'?'gif':ext==='webp'?'webp':'png';
+      const mediaName=`docimg_${fieldId}_new.${safeExt}`;
+      const imgBuf=await imgData.file.arrayBuffer();
+
+      // SAFEST METHOD:
+      // เขียนทับ media file เดิมโดยตรง
+      // ไม่แก้ XML ไม่แก้ relationship
+      // Word จะไม่ corruption
+
+      if(field.imgMediaPath){
+        const originalMediaPath=field.imgMediaPath.startsWith('word/')
+          ? field.imgMediaPath
+          : `word/${field.imgMediaPath}`;
+
+        // replace original image binary directly
+        gZip.file(originalMediaPath,imgBuf);
+
+        // update content type if needed
+        if(ctXml){
+          const mtype={
+            png:'image/png',
+            jpg:'image/jpeg',
+            gif:'image/gif',
+            webp:'image/webp'
+          }[safeExt]||'image/png';
+
+          if(!ctXml.includes(`Extension="${safeExt}"`)){
+            ctXml=ctXml.replace(
+              '</Types>',
+              `<Default Extension="${safeExt}" ContentType="${mtype}"/>
+</Types>`
+            );
+          }
+        }
+
+      } else {
+        // No imgMeta — fallback: append new drawing at end of body with default size
+        const newRid=`rImgNew${imgRidNum++}`;
+        relXml=relXml.replace('</Relationships>',
+          `<Relationship Id="${newRid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${mediaName}"/>\n</Relationships>`);
+        if(ctXml){
+          const mtype={png:'image/png',jpg:'image/jpeg',gif:'image/gif',webp:'image/webp'}[safeExt]||'image/png';
+          if(!ctXml.includes(`Extension="${safeExt}"`))
+            ctXml=ctXml.replace('</Types>',`<Default Extension="${safeExt}" ContentType="${mtype}"/>\n</Types>`);
+        }
+        xml=xml.replace('</w:body>',buildDrawingXml(newRid,mediaName,914400,1219200)+'</w:body>');
+      }
+    }
+
+    gZip.file('word/document.xml',xml);
+    if(relXml) gZip.file('word/_rels/document.xml.rels',relXml);
+    if(ctXml) gZip.file('[Content_Types].xml',ctXml);
+
+    const out=gZip.generate({type:'arraybuffer',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+    const blob=new Blob([out],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;
+    a.download=gFile.name.replace(/\.[^.]+$/,'')+'_แก้ไขแล้ว.docx';
+    a.click();URL.revokeObjectURL(url);
+    setStep(4);toast('✅ ดาวน์โหลดสำเร็จ!','success');
+  }catch(e){console.error(e);toast('❌ '+e.message,'error')}
+  btn.disabled=false;btn.innerHTML='⬇️ ดาวน์โหลด .docx';
+}
+
+function escapeRegex(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+
+/* ── XML engine ── */
+function xmlReplaceText(xml,orig,nv){
+  if(!orig||orig===nv)return xml;
+  return xml.split(/(?=<w:p[ >])/).map(part=>part.startsWith('<w:p')?replaceParagraph(part,orig,nv):part).join('');
+}
+function replaceParagraph(para,orig,nv){
+  const runRE=/(<w:r\b[^>]*>)([\s\S]*?)<\/w:r>/g;const runs=[];let m;
+  while((m=runRE.exec(para))!==null){
+    const inner=m[2];const tm=inner.match(/<w:t[^>]*>([\s\S]*?)<\/w:t>/);const rpm=inner.match(/(<w:rPr>[\s\S]*?<\/w:rPr>)/);
+    runs.push({open:m[1],rpr:rpm?rpm[1]:'',text:tm?tm[1]:'',full:m[0],start:m.index,end:m.index+m[0].length});
+  }
+  if(!runs.length)return para;
+  const flat=runs.map(r=>r.text).join('');const pos=flat.indexOf(orig);if(pos===-1)return para;
+  let cursor=0,si=-1,ei=-1;
+  for(let i=0;i<runs.length;i++){const len=runs[i].text.length;if(si===-1&&cursor+len>pos)si=i;if(si!==-1&&cursor+len>=pos+orig.length){ei=i;break}cursor+=len;}
+  if(si===-1||ei===-1)return para;
+  const sr=runs[si];const sp=nv.includes(' ')?' xml:space="preserve"':'';
+  const newRun=`${sr.open}${sr.rpr}<w:t${sp}>${xmlEscStr(nv)}</w:t></w:r>`;
+  return replaceParagraph(para.slice(0,runs[si].start)+newRun+para.slice(runs[ei].end),orig,nv);
+}
+function xmlEscStr(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;')}
+function injectAfterLabel(xml,label,nv){
+  if(!nv)return xml;const le=xmlEscStr(label);const br=/_{2,}|\.{3,}|\[[\s_]*\]/;const parts=xml.split(/(?=<w:p[ >])/);let found=false;
+  return parts.map(part=>{if(found||!part.startsWith('<w:p'))return part;if(!part.includes(le)&&!part.includes(label))return part;const r=part.replace(br,xmlEscStr(nv));if(r!==part){found=true;return r}return part;}).join('');
+}
+function buildDrawingXml(rid,name,cx,cy){
+  cx=cx||914400;cy=cy||1219200;
+  return`<w:p><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="99" name="${name}"/><wp:cNvGraphicFramePr/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="${name}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rid}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+}
+
+/* ── UI helpers ── */
+function setStep(n){for(let i=1;i<=4;i++){const el=$('s'+i);el.classList.remove('active','done');if(i<n)el.classList.add('done');else if(i===n)el.classList.add('active')}}
+function showLoad(msg,sub){$('loading').classList.add('on');$('loadMsg').textContent=msg;$('loadSub').textContent=sub}
+function hideLoad(){$('loading').classList.remove('on')}
+function prog(p){$('progFill').style.width=p+'%'}
+function showErr(m){$('errBox').classList.add('on');$('errTxt').textContent=m}
+function hideErr(){$('errBox').classList.remove('on')}
+function fmtSize(b){return b<1024?b+'B':b<1048576?(b/1024).toFixed(1)+'KB':(b/1048576).toFixed(1)+'MB'}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function resetFields(){gFields.forEach(f=>{const el=$('inp_'+f.id);if(el)el.value=gOrig[f.id]||''});toast('↺ รีเซ็ตแล้ว','info')}
+function resetAll(){
+  gFile=null;gZip=null;gDocXML='';gRels={};gFields=[];gOrig={};gImgQueue={};
+  gExtractedText='';gFontMap={};gDocParas=[];gDocImages=[];
+  $('uploadSection').style.display='';$('fileBar').classList.remove('on');$('loading').classList.remove('on');
+  $('docPreviewWrap').classList.remove('on');$('fieldsWrap').classList.remove('on');$('actionsWrap').classList.remove('on');
+  $('fontPanel').style.display='none';$('fieldsGrid').innerHTML='';$('fi').value='';$('pinchHint').style.display='none';
+  hideErr();setStep(1);prog(0);clearDocHighlight();closeSheet();
+}
+let _tid;
+function toast(m,t='info'){const el=$('toast');clearTimeout(_tid);el.textContent=m;el.className='toast '+t;setTimeout(()=>el.classList.add('on'),10);_tid=setTimeout(()=>el.classList.remove('on'),3500)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();clearDocHighlight();closeGuide()}})
+</script>
+</body>
+</html>
